@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "full-test-run-memory",
+      "reason": "Internal test tooling: the full test run fits a 12 GB server; nothing in the app changes."
+    }
+  ]
+}
