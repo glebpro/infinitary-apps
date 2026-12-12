@@ -37,16 +37,25 @@ export function jobMemory(): number {
 export const TEST_PROCESS_MEMORY_BYTES = 2 * 1024 ** 3;
 
 /**
+ * The memory each in-memory worker past the second is given: over a full run on
+ * a 12 GB Linux server single workers reached 4.3 GB, and three such workers
+ * were ended by the kernel's out-of-memory killer. Two are not held to it, so
+ * the smaller computers that run a part of the files keep both.
+ */
+const GROWN_WORKER_MEMORY_BYTES = 4 * 1024 ** 3;
+
+/**
  * How many workers the in-memory cohorts (`pure`, `unit`, `unit-isolated`)
  * start: one per core but one, and at least two, as long as the computer's
- * memory holds each and Vitest's own process at `TEST_PROCESS_MEMORY_BYTES`;
- * always one. INF-5103: by cores alone a branch check started ten on a compute
+ * memory holds each and Vitest's own process at `TEST_PROCESS_MEMORY_BYTES`,
+ * and past two at `GROWN_WORKER_MEMORY_BYTES`; always one. INF-5103: by cores alone a branch check started ten on a compute
  * Mac's Linux guest, which has 11 cores and 9 GB with no swap, and a worker
  * died in the middle of a file, leaving its scratch folders behind. The same
  * files with ten workers peaked at 11.2 GiB on a Mac.
  */
 export function inMemoryWorkers({ cores, memoryBytes }: { cores: number; memoryBytes: number }): number {
-  return Math.max(1, Math.min(Math.max(2, cores - 1), workersMemoryHolds(memoryBytes)));
+  const grown = Math.max(2, Math.floor(memoryBytes / GROWN_WORKER_MEMORY_BYTES) - 1);
+  return Math.max(1, Math.min(Math.max(2, cores - 1), workersMemoryHolds(memoryBytes), grown));
 }
 
 /**
