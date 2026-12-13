@@ -43,6 +43,12 @@ describe("inMemoryWorkers", () => {
     expect(workers).toBeGreaterThan(1);
   });
 
+  // The full `pnpm test` on a 12 GB, 6-core Linux server (11,967 MiB read) was
+  // ended by the kernel's out-of-memory killer with three workers of 3.1 GB each.
+  it("starts two workers on a 12 GB, 6-core Linux server", () => {
+    expect(inMemoryWorkers({ cores: 6, memoryBytes: 11967 * 1024 ** 2 })).toBe(2);
+  });
+
   it("keeps a worker per core but one where memory is no bound", () => {
     expect(inMemoryWorkers(MAC_MINI)).toBe(13);
   });
