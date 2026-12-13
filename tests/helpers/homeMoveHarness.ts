@@ -14,6 +14,7 @@ import {
   OutgoingHomeMove,
   type OutgoingHost,
 } from "../../src/core/homeMove/outgoing";
+import type { SecretCustody } from "../../src/core/secrets/custody";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -70,7 +71,7 @@ export function destination(startHome?: () => Promise<boolean>, free: () => numb
   const homeDir = join(root, "home");
   mkdirSync(join(homeData, "work"), { recursive: true });
   const started: string[] = [];
-  const incomingAt = (start = startHome) =>
+  const incomingAt = (start = startHome, lock?: SecretCustody) =>
     new IncomingHomeMove({
       homeData,
       arrivingDir: join(homeData, "work", HOME_ARRIVING_DIR),
@@ -86,6 +87,7 @@ export function destination(startHome?: () => Promise<boolean>, free: () => numb
           started.push(homeData);
           return true;
         }),
+      lock,
       log: () => {},
     });
   return { root, homeData, homeDir, incoming: incomingAt(), incomingAt, started } as {
