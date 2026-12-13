@@ -14,7 +14,6 @@ import {
   finished,
   move,
   oldHome,
-  VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -37,7 +36,7 @@ import {
 } from "../standby/sealedSecrets";
 import { StandbySecrets, type StandbySecretsOptions } from "../standby/secrets";
 import { STANDBY_WORDS } from "../standby/words";
-import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { HOME_ARRIVING_DIR } from "./arriving";
 import { type OutgoingHost, START_HERE_OFFER_MS } from "./outgoing";
 import { moveSecretsHost } from "./secrets";
 import { HOME_MOVE_WORDS } from "./words";
@@ -161,18 +160,7 @@ async function secretsMove(
   await oldSecrets.put(MOVED_TOKEN);
   const lock = disposableCustody();
   const to = destination(startHome);
-  to.incoming = new IncomingHomeMove({
-    homeData: to.homeData,
-    arrivingDir: join(to.homeData, "work", HOME_ARRIVING_DIR),
-    homeDir: to.homeDir,
-    claudeDir: null,
-    appVersion: VERSION,
-    addresses: () => ["192.168.1.30:47213"],
-    background: true,
-    startHome: startHome ?? (async () => true),
-    lock,
-    log: () => {},
-  });
+  to.incoming = to.incomingAt(startHome, lock);
   const moving = move(old, to, {
     secretsKept: () => true,
     secretsGoTo: () => false,
